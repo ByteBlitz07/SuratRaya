@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🌙 Surat Raya + Bear Ikut Page</title>
+    
+    <!-- Fonts Raya -->
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Patrick+Hand&display=swap" rel="stylesheet">
+    
+    <!-- TypeIt Library - GUNA CDNJS (Confirm Jalan) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typeit/8.7.0/index.umd.min.js"></script>
+    
+    <!-- fallback kalau CDNJS tak jalan -->
+    <script>
+        window.onerror = function() {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/typeit@8.7.0/dist/index.umd.min.js"><\/script>');
+        }
+    </script>
+    
+    <style>
+        /* semua CSS sama macam sebelum */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Patrick Hand', cursive;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0A3B2E, #1A5A3A);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* ===== BACKGROUND ===== */
+        #bodyblur {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        #wallpaper {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.2;
+        }
+        
+        #thisblur {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(2px);
+        }
+        
+        /* ===== FINGERPRINT OVERLAY DENGAN 1 BEAR ===== */
+        .fingerprint-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10,59,46,0.98);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            transition: opacity 0.8s ease;
+            cursor: pointer;
+        }
+        
+        .fingerprint-container {
+            text-align: center;
+            color: #FFD700;
+            max-width: 90%;
+            animation: pulseFinger 2s infinite;
+        }
+        
+        @keyframes pulseFinger {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .bear-fingerprint {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+        }
+        
+        .bear-fingerprint img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 2px solid #DAA520;
+        }
+        
+        .fingerprint-icon {
+            width: clamp(100px, 25vw, 180px);
+            height: clamp(100px, 25vw, 180px);
+            margin: 0 auto 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #DAA520;
+            padding: 15px;
+        }
+        
+        .fingerprint-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+        }
+        
+        .fingerprint-text {
+            font-size: clamp(18px, 5vw, 24px);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        /* ===== CONTAINER UTAMA DENGAN 2 BEAR ===== */
+        .main-container {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(255,249,230,0.98);
+            border-radius: 30px;
+            padding: 25px;
+            border: 4px solid #DAA520;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .bear-sampul-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .bear-sampul {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .bear-sampul img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 2px solid #DAA520;
+            animation: bounce 2s infinite;
+        }
+        
+        .bear-sampul-left {
+            margin-right: 10px;
+        }
+        
+        .bear-sampul-right {
+            margin-left: 10px;
+        }
+        
+        /* ===== SAMPUL SURAT ===== */
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+        
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            transition: all 0.5s;
+            transform-style: preserve-3d;
+        }
+        
+        .envelope .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(135deg, #F4C542, #DAA520);
+            clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 70%, 0% 100%);
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            border: 3px solid #8B4513;
+            border-bottom: none;
+            z-index: 4;
+        }
+        
+        .envelope .body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 85%;
+            background: linear-gradient(135deg, #DAA520, #B8860B);
+            border: 3px solid #8B4513;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            z-index: 2;
+        }
+        
+        .envelope .wax-seal {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            background: #8B4513;
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #DAA520;
+        }
+        
+        .envelope .wax-seal::before {
+            content: '🌙';
+            font-size: 24px;
+            color: #DAA520;
+        }
+        
+        .envelope .letter-preview {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            right: 15px;
+            height: 70px;
+            background: #FFF9E6;
+            border-radius: 8px;
+            padding: 8px;
+            border: 2px solid #8B4513;
+            z-index: 3;
+            text-align: center;
+            font-size: 12px;
+            color: #8B4513;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .envelope .letter-preview img {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin-bottom: 2px;
+        }
+        
+        .surat-putih {
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            width: calc(100% - 20px);
+            height: 70%;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #8B4513;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+        
+        .surat-putih.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .surat-putih p {
+            font-size: 20px;
+            color: #8B4513;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        
+        /* ===== BUTTON ===== */
+        .btn-open-wrapper {
+            text-align: center;
+            margin: 15px 0 5px;
+        }
+        
+        .btn-open {
+            background: linear-gradient(135deg, #DAA520, #B8860B);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 20px;
+            border-radius: 50px;
+            font-family: 'Patrick Hand', cursive;
+            cursor: pointer;
+            border: 2px solid #8B4513;
+            transition: all 0.3s;
+        }
+        
+        .btn-open:hover {
+            transform: scale(1.05);
+        }
+        
+        /* ===== STIKER UTAMA ===== */
+        .stiker {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 5;
+            animation: float 3s infinite;
+        }
+        
+        .stiker img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid gold;
+        }
+        
+        @keyframes float {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes bounce {
+            0%,100%{ transform: translateY(0); }
+            50%{ transform: translateY(-5px); }
+        }
+        
+        /* ===== CONTAINER SURAT DENGAN 3 BEAR ===== */
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255,249,230,0.98);
+            border-radius: 30px;
+            padding: 25px;
+            border: 4px solid #DAA520;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            transition: opacity 0.8s ease;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        .bear-ucapan-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .bear-ucapan {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .bear-ucapan img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 2px solid #DAA520;
+            animation: bounce 2s infinite;
+        }
+        
+        .bear-ucapan-tengah {
+            width: 60px;
+            height: 60px;
+        }
+        
+        .titleC {
+            font-family: 'Berkshire Swash', cursive;
+            font-size: 24px;
+            color: #8B4513;
+            margin-bottom: 15px;
+        }
+        
+        .messageC {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+            padding: 15px;
+            background: rgba(255,255,240,0.9);
+            border-radius: 15px;
+            border: 2px dashed #DAA520;
+            text-align: left;
+            min-height: 200px;
+        }
+        
+        .bear-ucapan-bawah {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        /* ===== KISS SECTION ===== */
+        .kiss-container {
+            max-width: 500px;
+            width: 100%;
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            border-radius: 30px;
+            padding: 25px;
+            border: 4px solid #DAA520;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            transition: opacity 0.8s ease;
+            margin-top: 20px;
+        }
+        
+        .kiss-title {
+            font-size: 24px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .kiss-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-kiss, .btn-no-kiss {
+            padding: 15px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn-kiss {
+            background: #FF1493;
+            color: white;
+            border: 3px solid #DAA520;
+        }
+        
+        .btn-no-kiss {
+            background: #666;
+            color: #ccc;
+            border: 3px solid #333;
+        }
+        
+        .btn-kiss:hover {
+            transform: scale(1.1);
+        }
+        
+        /* ===== QR SECTION DENGAN 1 BEAR ===== */
+        .qr-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255,249,230,0.98);
+            border-radius: 30px;
+            padding: 25px;
+            border: 4px solid #DAA520;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            transition: opacity 0.8s ease;
+            margin-top: 20px;
+        }
+        
+        .bear-qr {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .bear-qr img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid #DAA520;
+            animation: bounce 2s infinite;
+        }
+        
+        .qr-title {
+            font-size: 22px;
+            color: #8B4513;
+            margin-bottom: 15px;
+        }
+        
+        .qr-image {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+        }
+        
+        .qr-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        @media (max-width: 600px) {
+            .messageC { font-size: 16px; }
+            .qr-image { width: 150px; height: 150px; }
+            .kiss-buttons { flex-direction: column; }
+            .bear-ucapan-container { flex-wrap: wrap; justify-content: center; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- BACKGROUND -->
+    <div id="bodyblur">
+        <img src="Background/Background.png" id="wallpaper" alt="Background"/>
+        <div id="thisblur"></div>
+    </div>
+    
+    <!-- AUDIO -->
+    <audio src="Lagu/lagu-raya.mp3" id="linkmp3" loop></audio>
+    
+    <!-- FINGERPRINT OVERLAY DENGAN 1 BEAR -->
+    <div class="fingerprint-overlay" id="fingerprintOverlay">
+        <div class="fingerprint-container">
+            <div class="bear-fingerprint">
+                <img src="Gif/bubu-dudu.gif" alt="Bear">
+            </div>
+            <div class="fingerprint-icon">
+                <img src="FingerPrint/Fingerprint.png" alt="Fingerprint">
+            </div>
+            <div class="fingerprint-text">
+                Maaf ye si comel<br>Kami nak cap jari awak<br>Untuk sahkan awak BIDADARI HAFIZ
+            </div>
+        </div>
+    </div>
+    
+    <!-- MAIN CONTAINER DENGAN 2 BEAR -->
+    <div class="main-container hidden" id="mainContainer">
+        <div class="bear-sampul-container">
+            <div class="bear-sampul bear-sampul-left">
+                <img src="Gif/cute2.gif" alt="Bear">
+            </div>
+            <div class="bear-sampul bear-sampul-right">
+                <img src="Gif/dudu-cute.gif" alt="Bear">
+            </div>
+        </div>
+        
+        <!-- SAMPUL SURAT -->
+        <div class="envelope-wrapper">
+            <div class="envelope" id="envelope">
+                <div class="flap"></div>
+                <div class="body"></div>
+                <div class="wax-seal"></div>
+                <div class="letter-preview">
+                    <img src="Gif/tkthao219-bubududu.gif" alt="Bear">
+                    <p style="font-weight:bold;">🌙 SURAT RAYA</p>
+                </div>
+                
+                <div class="surat-putih" id="suratPutih">
+                    <p>SELAMAT<br>HARI RAYA<br>SAYANG</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="btn-open-wrapper">
+            <button class="btn-open" id="bukaSuratBtn">📬 BUKA SURAT</button>
+        </div>
+    </div>
+    
+    <!-- STIKER UTAMA -->
+    <div class="stiker">
+        <img id="main-stiker" src="Gif/feliz-cumpleaños.gif" alt="Bear" />
+        <img id="stikerAlt1" src="Gif/feliz-cumpleaños.gif" alt="Bear" style="display:none;" />
+    </div>
+    
+    <!-- CONTAINER SURAT DENGAN 3 BEAR -->
+    <div class="container hidden" id="container">
+        <div class="bear-ucapan-container">
+            <div class="bear-ucapan">
+                <img src="Gif/bubu-dudu-sseeyall.gif" alt="Bear">
+            </div>
+            <div class="bear-ucapan bear-ucapan-tengah">
+                <img src="Gif/tkthao219-bubududu.gif" alt="Bear">
+            </div>
+            <div class="bear-ucapan">
+                <img src="Gif/dudu-cute.gif" alt="Bear">
+            </div>
+        </div>
+        
+        <p class="titleC"><b>🌙 SURAT RAYA UNTUK KAMU 🌙</b></p>
+        
+        <div class="messageC" id="messageC"></div>
+        
+        <div class="bear-ucapan-bawah">
+            <div class="bear-ucapan">
+                <img src="Gif/good-afternoon.gif" alt="Bear">
+            </div>
+            <div class="bear-ucapan">
+                <img src="Gif/good-afternoon.gif" alt="Bear">
+            </div>
+        </div>
+    </div>
+    
+    <!-- KISS CONTAINER -->
+    <div class="kiss-container hidden" id="kissContainer">
+        <div class="kiss-title">😘 KISS DULU SEBELUM AMBIL DUIT RAYA</div>
+        <div class="kiss-buttons">
+            <button class="btn-kiss" onclick="showQR()">KISS</button>
+            <button class="btn-no-kiss" id="noKissBtn" onclick="forceKiss()">TAKNAK KISS</button>
+        </div>
+    </div>
+    
+    <!-- QR CONTAINER DENGAN 1 BEAR -->
+    <div class="qr-container hidden" id="qrContainer">
+        <div class="bear-qr">
+            <img src="Gif/bubu-dudu.gif" alt="Bear">
+        </div>
+        <div class="qr-title">🧧 DUIT RAYA UNTUK KAMU 🧧</div>
+        <div class="qr-image">
+            <img src="QR/money-pocket.png" alt="QR Money Pocket">
+        </div>
+        <p style="margin:10px 0; color:#8B4513;">Scan untuk duit raya sayang 🤍</p>
+    </div>
+    
+    <!-- ISI PESAN SURAT -->
+    <div class="hidden">
+        <p id="pesanSurat1">🌙 SELAMAT HARI RAYA AIDILFITRI SAYANGKU</p>
+        <p id="pesanSurat2">Maaf zahir dan batin untuk semua salah silap.</p>
+        <p id="pesanSurat3">Terima kasih jadi bidadari hafiz yang paling comel.</p>
+        <p id="pesanSurat4">Setiap hari dengan kau macam Hari Raya, penuh keceriaan.</p>
+        <p id="pesanSurat5">Aku doakan kau sentiasa bahagia dan dilindungi. Aamiin.</p>
+        <p id="pesanSurat6">Yang selalu menyayangi,</p>
+        <p id="pesanSurat7"><b>Hafiz</b> 🐻🤍</p>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+            
+            // ELEMENTS
+            const fingerprint = document.getElementById('fingerprintOverlay');
+            const mainContainer = document.getElementById('mainContainer');
+            const envelope = document.getElementById('envelope');
+            const suratPutih = document.getElementById('suratPutih');
+            const bukaBtn = document.getElementById('bukaSuratBtn');
+            const container = document.getElementById('container');
+            const kissContainer = document.getElementById('kissContainer');
+            const qrContainer = document.getElementById('qrContainer');
+            const audio = document.getElementById('linkmp3');
+            const stiker = document.getElementById('main-stiker');
+            const stikerAlt = document.getElementById('stikerAlt1');
+            const messageC = document.getElementById('messageC');
+            
+            // PESAN SURAT
+            const p1 = document.getElementById('pesanSurat1').innerHTML;
+            const p2 = document.getElementById('pesanSurat2').innerHTML;
+            const p3 = document.getElementById('pesanSurat3').innerHTML;
+            const p4 = document.getElementById('pesanSurat4').innerHTML;
+            const p5 = document.getElementById('pesanSurat5').innerHTML;
+            const p6 = document.getElementById('pesanSurat6').innerHTML;
+            const p7 = document.getElementById('pesanSurat7').innerHTML;
+            
+            // FINGERPRINT CLICK
+            fingerprint.addEventListener('click', function() {
+                fingerprint.style.opacity = '0';
+                setTimeout(() => {
+                    fingerprint.style.display = 'none';
+                }, 800);
+                
+                audio.play().catch(e => {
+                    console.log('Audio tak boleh main, kena click dulu');
+                });
+                
+                setTimeout(() => {
+                    mainContainer.style.opacity = '0';
+                    mainContainer.classList.remove('hidden');
+                    setTimeout(() => {
+                        mainContainer.style.transition = 'opacity 0.8s';
+                        mainContainer.style.opacity = '1';
+                    }, 100);
+                }, 900);
+            });
+            
+            // BUKA SURAT
+            bukaBtn.addEventListener('click', function() {
+                envelope.classList.add('open');
+                
+                setTimeout(() => {
+                    suratPutih.classList.add('show');
+                }, 300);
+                
+                stiker.style.opacity = '0';
+                stikerAlt.style.display = 'block';
+                
+                setTimeout(() => {
+                    mainContainer.style.transition = 'opacity 0.5s';
+                    mainContainer.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        mainContainer.classList.add('hidden');
+                        
+                        container.classList.remove('hidden');
+                        container.style.opacity = '0';
+                        setTimeout(() => {
+                            container.style.transition = 'opacity 0.8s';
+                            container.style.opacity = '1';
+                            
+                            const fullText = p1 + '<br>' + p2 + '<br>' + p3 + '<br>' + p4 + '<br>' + p5 + '<br>' + p6 + '<br>' + p7;
+                            
+                            // Check TypeIt available
+                            if (typeof TypeIt === 'undefined') {
+                                messageC.innerHTML = fullText;
+                                console.log('TypeIt not loaded, fallback to normal text');
+                                setTimeout(() => {
+                                    container.style.transition = 'opacity 0.5s';
+                                    container.style.opacity = '0';
+                                    setTimeout(() => {
+                                        container.classList.add('hidden');
+                                        kissContainer.classList.remove('hidden');
+                                        kissContainer.style.opacity = '1';
+                                    }, 600);
+                                }, 1000);
+                                return;
+                            }
+                            
+                            new TypeIt(messageC, {
+                                strings: fullText,
+                                speed: 50,
+                                cursor: false,
+                                waitUntilVisible: true,
+                                afterComplete: function() {
+                                    setTimeout(() => {
+                                        container.style.transition = 'opacity 0.5s';
+                                        container.style.opacity = '0';
+                                        
+                                        setTimeout(() => {
+                                            container.classList.add('hidden');
+                                            
+                                            kissContainer.classList.remove('hidden');
+                                            kissContainer.style.opacity = '0';
+                                            setTimeout(() => {
+                                                kissContainer.style.transition = 'opacity 0.8s';
+                                                kissContainer.style.opacity = '1';
+                                            }, 100);
+                                        }, 600);
+                                    }, 1000);
+                                }
+                            }).go();
+                            
+                        }, 100);
+                    }, 600);
+                }, 2000);
+            });
+            
+            // FORCE KISS
+            window.forceKiss = function() {
+                alert('MESTI KISS DULU! 😘');
+                document.getElementById('noKissBtn').style.display = 'none';
+            };
+            
+            // SHOW QR
+            window.showQR = function() {
+                kissContainer.style.transition = 'opacity 0.5s';
+                kissContainer.style.opacity = '0';
+                
+                setTimeout(() => {
+                    kissContainer.classList.add('hidden');
+                    
+                    qrContainer.classList.remove('hidden');
+                    qrContainer.style.opacity = '0';
+                    setTimeout(() => {
+                        qrContainer.style.transition = 'opacity 0.8s';
+                        qrContainer.style.opacity = '1';
+                    }, 100);
+                }, 600);
+            };
+            
+        })();
+    </script>
+</body>
+</html>
